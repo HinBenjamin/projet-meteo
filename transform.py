@@ -20,8 +20,8 @@ if df["temperature_2m"].isna().sum() != 0 :
     sys.exit(1)
 
 # on regarder aussi si il y'a des doublons dans les heures
-if df["time"].duplicated().sum != 0 : 
-    print(df["time"].duplicated().sum)
+if df["time"].duplicated().sum() != 0 : 
+    print(df["time"].duplicated().sum())
     sys.exit(1)
     
 # on crée une fichier csv avec la colonne que l'on a extraite
