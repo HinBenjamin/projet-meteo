@@ -3,26 +3,45 @@ import json
 import sys
 import pandas as pd 
 
-# on importe les données en mode lecture
-with open("data/meteo.json", mode = "r") as fichier : 
-    df = json.load(fichier)
+# On rentre une liste de villes
+villes = ["Berlin", "Paris", "Lyon"]
 
-# on affiche les clés du data frame
-print(df.keys())
+# On initialise un tableau 
+tableau = []
 
-# on affiche les 3 premieères heures et les 3 premières témpératures
-df = pd.DataFrame(df["hourly"])
-print(df.head())
-
-# on regarde si les températures sont manquantes et si oui combien
-if df["temperature_2m"].isna().sum() != 0 : 
-    print(df["temperature_2m"].isna().sum())
-    sys.exit(1)
-
-# on regarder aussi si il y'a des doublons dans les heures
-if df["time"].duplicated().sum() != 0 : 
-    print(df["time"].duplicated().sum())
-    sys.exit(1)
+# On crée une boucle pour crée un fichier csv pour chaque ville 
+for ville in villes : 
     
-# on crée une fichier csv avec la colonne que l'on a extraite
-df.to_csv("data/meteo.csv", index=False)
+    # on importe les données en mode lecture
+    with open(f"data/meteo_{ville}.json", mode = "r") as fichier : 
+        data = json.load(fichier)
+
+    # on ne prend en compte que le bloc hourly 
+    df = pd.DataFrame(data["hourly"])
+    
+    # on ajoute au data frame une colonne ville
+    df["ville"] = ville
+    
+    # on regarde si les températures sont manquantes et si oui combien
+    if df["temperature_2m"].isna().sum() != 0 : 
+        print(f"{ville} : Température manquante")
+        sys.exit(1)
+
+    # on regarder aussi si il y'a des doublons dans les heures
+    if df["time"].duplicated().sum() != 0 : 
+        print(f"{ville} : Doublons détectés")
+        sys.exit(1)
+        
+    # on ajoute df à la liste des tableaux
+    tableau.append(df)
+
+# on colle les éléments de tableaux
+total = pd.concat(tableau, ignore_index=True)
+
+# on affiche la taille de total 
+print(total.shape)
+
+# on enregistre total comme csv sans les index 
+with open("data/meteo.csv", mode = "w") as fichier : 
+    total.to_csv("data/meteo.csv", index = False)
+    
