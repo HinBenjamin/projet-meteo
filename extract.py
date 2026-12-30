@@ -2,15 +2,11 @@
 import requests
 import json
 import sys 
+from config import villes, start_date, end_date
 
-# on crée une liste de villes
-villes = ["Berlin", "Paris", "Lyon"]
+# on colle l'url de géolocalisation des villes 
 url_geo = "https://geocoding-api.open-meteo.com/v1/search"
 
-
-# crée des variables extraite de l'url pour plus de clareté
-start_date =  "2021-01-01"
-end_date =  "2021-12-31"
 
 # on associe à l'url à une variable 
 url = "https://archive-api.open-meteo.com/v1/era5" 

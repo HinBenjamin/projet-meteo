@@ -2,11 +2,9 @@
 import json 
 import sys
 import pandas as pd 
+from config import villes, start_date, end_date
 
-# On rentre une liste de villes
-villes = ["Berlin", "Paris", "Lyon"]
-
-# On initialise un tableau 
+# on crée un tableau 
 tableau = []
 
 # On crée une boucle pour crée un fichier csv pour chaque ville 
