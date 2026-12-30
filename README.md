@@ -13,6 +13,8 @@ Les heures sont en GMT et les températures en °C.
 
 ## Chemin des données
 
+`main.py` enchaîne les quatre scripts dans cet ordre :
+
 ```
 API de géocodage + API d'archive
      │  extract.py     récupère les données de chaque ville
@@ -42,13 +44,22 @@ Il faut Python 3. Depuis la racine du projet :
 ```bash
 python3 -m pip install -r requirements.txt
 mkdir -p data
-python3 extract.py
-python3 transform.py
-python3 load.py
-python3 requete.py
+python3 main.py
 ```
 
-Le dossier `data/` n'est pas versionné : les scripts recréent son contenu.
+`main.py` s'arrête au premier script qui échoue. Chaque script peut aussi être lancé seul, dans l'ordre du schéma ci-dessus.
+
+Le dossier `data/` n'est pas versionné : il faut le créer une fois, puis les scripts remplissent son contenu.
+
+## Configuration
+
+Les villes et les dates se règlent dans `config.py` :
+
+```python
+villes = ["Berlin", "Paris", "Lyon"]
+start_date = "2021-01-01"
+end_date = "2021-12-31"
+```
 
 ## Résultats pour 2021
 
@@ -62,8 +73,8 @@ Berlin a connu l'heure la plus chaude des trois villes, tout en ayant la moyenne
 
 ## Limites et suite prévue
 
-- L'année et la liste des villes sont écrites dans le code (la liste apparaît dans `extract.py` et dans `transform.py`).
+- Pour changer les villes ou les dates, il faut modifier `config.py` : il n'y a pas d'option en ligne de commande.
 - Les coupures réseau ne sont pas gérées.
 - Les versions des bibliothèques ne sont pas fixées.
-- Pas encore de tests ni d'automatisation.
+- Pas encore de tests ni de lancement planifié.
 - Ensuite : PostgreSQL, Docker, puis Airflow.

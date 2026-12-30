@@ -1,10 +1,6 @@
 import sqlite3 
 import pandas as pd
 
-# on crée une liste de ville 
-villes = ["Berlin", "Paris", "Lyon"]
-
-
     
 # on crée la connexion avec la base de donneés    
 connexion = sqlite3.connect(database="data/meteo.db")
