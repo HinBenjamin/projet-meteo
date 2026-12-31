@@ -2,6 +2,7 @@
 import json 
 import sys
 import pandas as pd 
+from controles import verify
 from config import villes, start_date, end_date
 
 # on crée un tableau 
@@ -13,23 +14,20 @@ for ville in villes :
     # on importe les données en mode lecture
     with open(f"data/meteo_{ville}.json", mode = "r") as fichier : 
         data = json.load(fichier)
-
+        
     # on ne prend en compte que le bloc hourly 
     df = pd.DataFrame(data["hourly"])
     
-    # on ajoute au data frame une colonne ville
-    df["ville"] = ville
+        # on ajoute au data frame une colonne ville
+    df["ville"] = ville    
     
-    # on regarde si les températures sont manquantes et si oui combien
-    if df["temperature_2m"].isna().sum() != 0 : 
-        print(f"{ville} : Température manquante")
+    
+    # on vérifie qu'il y'a pas d'erreurs ni de doublons 
+    erreur = verify(df)
+    if erreur is not None : 
+        print(f"{ville} et {erreur}")
         sys.exit(1)
-
-    # on regarder aussi si il y'a des doublons dans les heures
-    if df["time"].duplicated().sum() != 0 : 
-        print(f"{ville} : Doublons détectés")
-        sys.exit(1)
-        
+    
     # on ajoute df à la liste des tableaux
     tableau.append(df)
 
