@@ -33,7 +33,7 @@ résultat
 
 ## Contrôles
 
-- `extract.py` s'arrête si une ville est introuvable ou si l'API météo renvoie une erreur.
+- `extract.py` s'arrête si une ville est introuvable, si une des deux API renvoie une erreur ou si elle ne répond pas (délai de 30 secondes).
 - `transform.py` s'arrête si une ville a des températures manquantes ou des heures en double.
 - `load.py` remplace la table à chaque lancement : le relancer ne crée pas de doublons.
 
@@ -74,7 +74,6 @@ Berlin a connu l'heure la plus chaude des trois villes, tout en ayant la moyenne
 ## Limites et suite prévue
 
 - Pour changer les villes ou les dates, il faut modifier `config.py` : il n'y a pas d'option en ligne de commande.
-- Les coupures réseau ne sont pas gérées.
-- Les versions des bibliothèques ne sont pas fixées.
+- Après une erreur réseau, il n'y a pas de nouvel essai automatique.
 - Pas encore de tests ni de lancement planifié.
 - Ensuite : PostgreSQL, Docker, puis Airflow.
