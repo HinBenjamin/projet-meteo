@@ -13,11 +13,24 @@ url = "https://archive-api.open-meteo.com/v1/era5"
 
 # on fait unr boucle pour étudier plusieurs villes 
 for ville in villes : 
-    reponse_geo = requests.get(url_geo, params={"name" : ville, "count" :  1})
-    geo = reponse_geo.json()
-    if "results" not in geo : 
-        print(f"Villes introuvables : {ville}")
+    
+    try : 
+        reponse_geo = requests.get(url_geo, params={"name" : ville, "count" :  1}, timeout = 30)
+        reponse_geo.raise_for_status()
+        
+    except requests.exceptions.RequestException as erreur : 
+        print(f"Problème réseau : {erreur}")
         sys.exit(1)
+       
+    # on réccupère les données d'appel api  
+    geo = reponse_geo.json()
+    
+    if "results" not in geo : 
+        print(f"Ville introuvable : ")
+        sys.exit(1)
+        
+        
+    # on crée alors deux objets pour les coordonnées des villes
     latitude = geo["results"][0]["latitude"]
     longitude = geo["results"][0]["longitude"]
     
@@ -31,17 +44,18 @@ for ville in villes :
         "hourly" : "temperature_2m"
     }
 
-
-    # on fait un appel à ce même objet
-    respond = requests.get(url, params=parameter)
+    try :
+        # on fait un appel à ce même objet
+        respond = requests.get(url, params=parameter, timeout = 30)
+        respond.raise_for_status()
+    except requests.exceptions.RequestException as erreur : 
+        print(f"Problème réseau : {erreur}")
+        sys.exit(1)
 
     # on affiche cette réponse 
     print(respond.status_code)
 
-    # on affiche un message d'erreur
-    if respond.status_code != 200 : 
-        print(f"Erreur {respond.status_code} : vérifie l'url")
-        sys.exit(1)
+
 
     # on extrait nos données et les associe à un objet
     data = respond.json()
