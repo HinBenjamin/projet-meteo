@@ -1,6 +1,6 @@
 # Projet météo : un pipeline ETL en Python
 
-Ce projet récupère les températures horaires de Berlin, Paris et Lyon pour l'année 2021, les rassemble dans un tableau, les charge dans une base SQLite et compare les villes en SQL.
+Ce projet récupère les températures horaires de Berlin, Paris et Lyon pour l'année 2021, les rassemble dans un tableau, les charge dans une base PostgreSQL et compare les villes en SQL.
 
 ## Sources des données
 
@@ -25,7 +25,7 @@ data/meteo_<ville>.json     (réponses brutes, un fichier par ville)
 data/meteo.csv              (26 280 lignes : time, temperature_2m, ville)
      │  load.py        charge le tableau dans la table "temperatures"
      ▼
-data/meteo.db
+PostgreSQL, table "temperatures"   (serveur lancé avec Docker)
      │  requete.py     compare les villes en SQL
      ▼
 résultat
@@ -39,7 +39,30 @@ résultat
 
 ## Lancer le projet
 
-Il faut Python 3. Depuis la racine du projet :
+Il faut Python 3 et Docker (application démarrée).
+
+### 1. Démarrer PostgreSQL (la première fois)
+
+Saisir un mot de passe de votre choix (rien ne s'affiche pendant la saisie) :
+
+```bash
+read -s PGPASSWORD
+```
+
+Puis créer le serveur :
+
+```bash
+export PGPASSWORD
+docker run --name meteo-postgres -e POSTGRES_PASSWORD="$PGPASSWORD" -p 127.0.0.1:5432:5432 -d postgres:17
+```
+
+Les fois suivantes, relancer le serveur avec `docker start meteo-postgres`, et dans un nouveau terminal saisir à nouveau le même mot de passe (`read -s PGPASSWORD`, puis `export PGPASSWORD`).
+
+Le mot de passe n'est jamais écrit dans le code : la connexion le lit dans la variable `PGPASSWORD`.
+
+### 2. Lancer le pipeline
+
+Depuis la racine du projet :
 
 ```bash
 python3 -m pip install -r requirements.txt
@@ -87,4 +110,5 @@ Berlin a connu l'heure la plus chaude des trois villes, tout en ayant la moyenne
 - Après une erreur réseau, il n'y a pas de nouvel essai automatique.
 - Les tests ne couvrent que les contrôles de `controles.py`.
 - Pas encore de lancement planifié.
-- Ensuite : PostgreSQL, Docker, puis Airflow.
+- L'adresse de la base est écrite dans `load.py` et dans `requete.py`.
+- Ensuite : mettre le pipeline lui-même dans Docker, puis Airflow.
