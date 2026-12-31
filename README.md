@@ -51,6 +51,16 @@ python3 main.py
 
 Le dossier `data/` n'est pas versionné : il faut le créer une fois, puis les scripts remplissent son contenu.
 
+## Lancer les tests
+
+Les tests vérifient les contrôles de `controles.py` (températures manquantes, heures en double, données correctes) :
+
+```bash
+python3 -m pytest
+```
+
+`pytest` s'installe avec `requirements.txt`.
+
 ## Configuration
 
 Les villes et les dates se règlent dans `config.py` :
@@ -75,5 +85,6 @@ Berlin a connu l'heure la plus chaude des trois villes, tout en ayant la moyenne
 
 - Pour changer les villes ou les dates, il faut modifier `config.py` : il n'y a pas d'option en ligne de commande.
 - Après une erreur réseau, il n'y a pas de nouvel essai automatique.
-- Pas encore de tests ni de lancement planifié.
+- Les tests ne couvrent que les contrôles de `controles.py`.
+- Pas encore de lancement planifié.
 - Ensuite : PostgreSQL, Docker, puis Airflow.
