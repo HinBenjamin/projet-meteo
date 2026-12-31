@@ -26,7 +26,7 @@ for ville in villes :
     geo = reponse_geo.json()
     
     if "results" not in geo : 
-        print(f"Ville introuvable : ")
+        print(f"Ville introuvable : {ville}")
         sys.exit(1)
         
         
