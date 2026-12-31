@@ -13,4 +13,4 @@ def test_time_isnotunique() :
     
 def test_isgood() :
     df = pd.DataFrame({"temperature_2m":  [1, 2], "time" : ["12:00", "13:00"]})
-    assert verify(df) == None
+    assert verify(df) is None
