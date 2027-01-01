@@ -82,6 +82,26 @@ python3 main.py
 
 Le dossier `data/` n'est pas versionné : il faut le créer une fois, puis les scripts remplissent son contenu.
 
+## Planifier avec Airflow
+
+Le DAG `dag_meteo` (`dags/meteo_dag.py`) enchaîne `extract`, `transform`, `load` et `requete`, une fois par jour à minuit UTC.
+
+Avec le mot de passe de la base défini comme ci-dessus (`PGPASSWORD` ou `.env`) :
+
+```bash
+docker compose up -d --build airflow
+```
+
+Compose démarre PostgreSQL et Airflow. L'interface est sur http://127.0.0.1:8080, avec l'utilisateur `admin` et un mot de passe généré au démarrage :
+
+```bash
+docker compose exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated
+```
+
+Dans l'interface, activer `dag_meteo`, puis cliquer sur **Trigger** pour le lancer sans attendre.
+
+Les bibliothèques du pipeline sont installées dans un environnement séparé de celui d'Airflow (`Dockerfile.airflow`). Le mode `standalone` utilisé ici sert à apprendre, pas à la production, et rien ne se lance si l'ordinateur est éteint ou Docker fermé.
+
 ## Lancer les tests
 
 Les tests vérifient les contrôles de `controles.py` (températures manquantes, heures en double, données correctes) :
@@ -119,6 +139,6 @@ Berlin a connu l'heure la plus chaude des trois villes, tout en ayant la moyenne
 - Pour changer les villes ou les dates, il faut modifier `config.py` : il n'y a pas d'option en ligne de commande.
 - Après une erreur réseau, il n'y a pas de nouvel essai automatique.
 - Les tests ne couvrent que les contrôles de `controles.py`.
-- Pas encore de lancement planifié.
+- Les dates étant fixes, chaque exécution planifiée recharge les mêmes données.
 - Après `docker compose down`, la base repart vide : il faut relancer le pipeline pour la remplir.
-- Ensuite : Airflow.
+- Ensuite : ne charger que les nouvelles données.
