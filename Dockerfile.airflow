@@ -1,0 +1,4 @@
+FROM apache/airflow:3.4.1
+RUN python -m venv /home/airflow/venv-meteo
+COPY requirements.txt /tmp/requirements.txt
+RUN /home/airflow/venv-meteo/bin/pip install --no-cache-dir -r /tmp/requirements.txt
