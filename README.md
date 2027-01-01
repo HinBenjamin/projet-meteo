@@ -39,32 +39,40 @@ résultat
 
 ## Lancer le projet
 
-Il faut Python 3 et Docker (application démarrée).
+Il faut Docker (application démarrée).
 
-### 1. Démarrer PostgreSQL (la première fois)
+### 1. Choisir un mot de passe pour la base
 
-Saisir un mot de passe de votre choix (rien ne s'affiche pendant la saisie) :
+Saisir un mot de passe (rien ne s'affiche pendant la saisie) :
 
 ```bash
 read -s PGPASSWORD
 ```
 
-Puis créer le serveur :
+Puis le rendre visible par les programmes lancés depuis ce terminal :
 
 ```bash
 export PGPASSWORD
-docker run --name meteo-postgres -e POSTGRES_PASSWORD="$PGPASSWORD" -p 127.0.0.1:5432:5432 -d postgres:17
 ```
 
-Les fois suivantes, relancer le serveur avec `docker start meteo-postgres`, et dans un nouveau terminal saisir à nouveau le même mot de passe (`read -s PGPASSWORD`, puis `export PGPASSWORD`).
+Le mot de passe n'est jamais écrit dans le code. Pour ne pas le saisir à chaque fois avec Docker Compose, on peut créer un fichier `.env` à la racine, contenant `PGPASSWORD=...` (ce fichier est ignoré par Git et par Docker).
 
-Le mot de passe n'est jamais écrit dans le code : la connexion le lit dans la variable `PGPASSWORD`.
-
-### 2. Lancer le pipeline
-
-Depuis la racine du projet :
+### 2. Lancer la base et le pipeline
 
 ```bash
+docker compose run --rm --build pipeline
+```
+
+Compose démarre PostgreSQL, attend qu'il soit prêt, construit l'image du pipeline et l'exécute. La base reste ensuite allumée ; `docker compose down` arrête tout.
+
+Le port 5432 doit être libre sur la machine.
+
+### Variante : lancer le pipeline avec Python, sans image Docker
+
+Il faut Python 3 et le mot de passe dans la variable `PGPASSWORD` (le fichier `.env` n'est pas lu par Python).
+
+```bash
+docker compose up -d --wait db
 python3 -m pip install -r requirements.txt
 mkdir -p data
 python3 main.py
@@ -94,13 +102,15 @@ start_date = "2021-01-01"
 end_date = "2021-12-31"
 ```
 
+L'adresse de la base se change avec la variable d'environnement `DB_URL`. Par défaut, c'est PostgreSQL sur la machine locale (`127.0.0.1:5432`).
+
 ## Résultats pour 2021
 
-| Ville | Heure la plus chaude | Moyenne annuelle |
-|---|---|---|
-| Berlin | **34,5 °C** | 9,8 °C |
-| Paris | 32,1 °C | 11,6 °C |
-| Lyon | 32,9 °C | **12,3 °C** |
+| Ville  | Heure la plus chaude | Moyenne annuelle   |
+| ------ | -------------------- | ------------------ |
+| Berlin | **34,5 °C**   | 9,8 °C            |
+| Paris  | 32,1 °C             | 11,6 °C           |
+| Lyon   | 32,9 °C             | **12,3 °C** |
 
 Berlin a connu l'heure la plus chaude des trois villes, tout en ayant la moyenne annuelle la plus basse.
 
@@ -110,5 +120,5 @@ Berlin a connu l'heure la plus chaude des trois villes, tout en ayant la moyenne
 - Après une erreur réseau, il n'y a pas de nouvel essai automatique.
 - Les tests ne couvrent que les contrôles de `controles.py`.
 - Pas encore de lancement planifié.
-- L'adresse de la base est écrite dans `load.py` et dans `requete.py`.
-- Ensuite : mettre le pipeline lui-même dans Docker, puis Airflow.
+- Après `docker compose down`, la base repart vide : il faut relancer le pipeline pour la remplir.
+- Ensuite : Airflow.
